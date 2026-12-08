@@ -1,6 +1,6 @@
 # Requirements for the ML research harness
 
-Status: draft for discussion, 8 Dec 2026. Written after the first project (`nato-challenge`) was initialised and its first loop iteration was started.
+Status: draft for discussion, 8 Dec 2026. The "Today" column reflects the first project run with the harness.
 
 ## Purpose
 
@@ -22,7 +22,7 @@ The harness finds and validates methods for one defined research task without a 
 
 Each requirement has an ID so it can be referred to in discussion. The last column says where the harness stands today:
 
-- **Met** — implemented and exercised on `nato-challenge`.
+- **Met** — implemented and exercised on a real project.
 - **By instruction** — stated in a skill, brief or agent definition, but nothing stops an agent from breaking it.
 - **Gap** — not implemented, or it failed in practice. The note says what happened.
 
@@ -33,10 +33,10 @@ Each requirement has an ID so it can be referred to in discussion. The last colu
 | D1 | A project cannot start until goal, task input and output, data and split, metrics, approach contract, constraints, agent roster and stop criteria each have a concrete written answer. | Met (`init-project` interview) |
 | D2 | The harness inspects the data itself. The human is asked only for decisions and for facts that are not in the files. | Met |
 | D3 | The primary metric is one number with a direction and a target value. Every metric is defined as a formula in `PROJECT.md` and as code in `eval/metrics.py`. | Met |
-| D4 | When the real objective cannot be computed locally (hidden test set, unpublished scorer), `PROJECT.md` states that the metric is a proxy, what it leaves out, and how official results are obtained. | Met for `nato-challenge` by hand. Gap: the template has no place for it |
+| D4 | When the real objective cannot be computed locally (hidden test set, unpublished scorer), `PROJECT.md` states that the metric is a proxy, what it leaves out, and how official results are obtained. | Gap: the `PROJECT.md` template has no place for it; written by hand so far |
 | D5 | The split into dev and test is deterministic and fixed in code. | Met |
 | D6 | Initialisation ends with a baseline that runs through the evaluation on both splits, and with a self-check that the metric gives its best value for perfect output and its worst for empty output. | Baseline: met. Self-check: gap in the template; added by hand, and it caught a wrong normalisation |
-| D7 | Model names in the roster are validated against what the runtime accepts before the project is signed off. | Gap: `neon` was accepted in the interview and rejected by `agy` later |
+| D7 | Model names in the roster are validated against what the runtime accepts before the project is signed off. | Gap: a name accepted in the interview was rejected by the runtime later |
 
 ## 2. Roles and ownership
 
@@ -54,12 +54,12 @@ Each requirement has an ID so it can be referred to in discussion. The last colu
 |---|---|---|
 | E1 | `eval/evaluate.py` is the only way a score is produced, and all approaches are run through the same entrypoint. | Met |
 | E2 | Researchers never run or read the test split. | By instruction |
-| E3 | An approach cannot read ground truth at prediction time. | Met for `nato-challenge`: approaches receive a staged folder without the truth files. Gap: this is project code, not a harness feature, and the original data folder is still reachable by path |
+| E3 | An approach cannot read ground truth at prediction time. | Gap: not a harness feature. A project can stage inputs without the truth files in its own `eval/data.py`, but the original data stays reachable by path |
 | E4 | An approach does not import from `eval/` and does not hard-code answers. The evaluator checks both. | By instruction (evaluator reads the code) |
 | E5 | Every change to `eval/` bumps `eval/VERSION`. Each score records the version it was measured with, and scores from an older version are marked `stale` until re-run. | Met in the format; not yet exercised |
 | E6 | A change to a metric definition or to the split needs the human's approval. | By instruction |
 | E7 | Each evaluation records the exact command, the verbatim output, and the git commit of the code it scored. | Command and output: met. Commit: gap when the human chooses not to commit |
-| E8 | Evaluation is repeatable: the same approach on the same split gives the same score. | Required of approaches in the `nato-challenge` contract. Gap: nobody verifies it by running twice |
+| E8 | Evaluation is repeatable: the same approach on the same split gives the same score. | Gap: determinism can be demanded in the approach contract, but nobody verifies it by running twice |
 | E9 | Constraints from `PROJECT.md` (time per run, allowed services) are enforced, not only stated. | Gap: the run time is reported in the output but nothing stops a run at the limit; network use by an approach is not blocked |
 
 ## 4. The loop
@@ -83,7 +83,7 @@ Each requirement has an ID so it can be referred to in discussion. The last colu
 | X1 | Runtime and model of every agent are fixed in the roster. Researchers on different runtimes get the same brief and are finished by the same file signal (`RESEARCH.md` has an end time). | Met |
 | X2 | The harness runs with the Claude Code sandbox enabled. | Gap: `uv` crashes inside the sandbox on macOS, so every evaluation runs outside it |
 | X3 | An `agy` researcher can be started from the orchestrator. | Met after adding `"agy *"` to `sandbox.excludedCommands`. The exclusion applies only when `agy` is the whole command; in a pipeline it is sandboxed again and fails |
-| X4 | An approach can declare its own dependencies and still be run by the shared evaluation entrypoint. | Met for `nato-challenge` with a per-approach `requirements.txt`. Gap: not in the template |
+| X4 | An approach can declare its own dependencies and still be run by the shared evaluation entrypoint. | Gap: not in the template. Works when `evaluate.py` is run with a per-approach `requirements.txt` |
 | X5 | Data that is large or restricted stays out of git, and `PROJECT.md` says how to obtain it. | Met. Note: `.gitignore` ignores `projects/*/data/` as a directory, so a symlink named `data` would be committed; the links must sit inside a real `data/` folder |
 | X6 | Whether iterations are committed is the human's choice, and the harness works either way. | Gap: R4 and E7 assume commits |
 
@@ -94,7 +94,7 @@ Each requirement has an ID so it can be referred to in discussion. The last colu
 | O1 | `BOARD.md` lists every approach with parent, researcher, status, dev and test score, evaluation version and a one-line note. | Met |
 | O2 | `CHANGELOG.md` has one entry per iteration and one per evaluation change, newest first. | Met |
 | O3 | Each approach documents its idea, method, results, findings and open ideas well enough for another researcher to build on it without redoing discarded experiments. | Met in the template; quality not yet judged |
-| O4 | When the real objective is scored elsewhere, the harness can produce the deliverable for the best approach (for `nato-challenge`: the upload files), and official results can be recorded next to the local ones. | Deliverable: met by a project script (`eval/export.py`). Recording official results: gap |
+| O4 | When the real objective is scored elsewhere, the harness can produce the deliverable for the best approach (for example submission files), and official results can be recorded next to the local ones. | Gap: both are left to project-specific scripts and notes |
 
 ## Open questions for discussion
 
